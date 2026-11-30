@@ -457,6 +457,29 @@ class TestAnnualValuesHistory:
         history = SECEdgarScraper._annual_values_history(concept_data, n=4)
         assert history == []
 
+    def test_repeated_period_across_filings_counted_once(self):
+        # EDGAR repeats each fiscal year in the next two 10-Ks as comparatives,
+        # so the same period end shows up in several filings. The restated
+        # (latest filed) value wins and the history keeps distinct years.
+        concept_data = {
+            "units": {
+                "USD": [
+                    {"end": "2021-09-30", "val": 100, "form": "10-K", "filed": "2021-11-01"},
+                    {"end": "2021-09-30", "val": 100, "form": "10-K", "filed": "2022-11-01"},
+                    {"end": "2022-09-30", "val": 200, "form": "10-K", "filed": "2022-11-01"},
+                    {"end": "2021-09-30", "val": 110, "form": "10-K", "filed": "2023-11-01"},
+                    {"end": "2022-09-30", "val": 200, "form": "10-K", "filed": "2023-11-01"},
+                    {"end": "2023-09-30", "val": 300, "form": "10-K", "filed": "2023-11-01"},
+                ]
+            }
+        }
+        history = SECEdgarScraper._annual_values_history(concept_data, n=4)
+        assert history == [
+            {"period_end": "2023-09-30", "value": 300},
+            {"period_end": "2022-09-30", "value": 200},
+            {"period_end": "2021-09-30", "value": 110},
+        ]
+
 
 # ---------------------------------------------------------------------------
 # Module-level helpers
