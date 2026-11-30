@@ -260,11 +260,19 @@ class SECEdgarScraper:
         for unit_key in ("USD", "USD/shares"):
             if unit_key not in units:
                 continue
-            annual = [
-                {"period_end": e.get("end"), "value": e["val"]}
-                for e in units[unit_key]
-                if e.get("form") in ("10-K", "10-K/A") and "val" in e
-            ]
+            # Each 10-K repeats the prior fiscal years as comparatives, so one
+            # period appears in several filings; keep the latest-filed value.
+            # Keying on start too keeps a Q4 quarter from replacing the year.
+            filed_order = sorted(
+                (
+                    e
+                    for e in units[unit_key]
+                    if e.get("form") in ("10-K", "10-K/A") and "val" in e
+                ),
+                key=lambda e: e.get("filed", ""),
+            )
+            latest = {(e.get("start"), e.get("end")): e for e in filed_order}
+            annual = [{"period_end": e.get("end"), "value": e["val"]} for e in latest.values()]
             annual.sort(key=lambda x: x["period_end"], reverse=True)
             return annual[:n]
         return []
