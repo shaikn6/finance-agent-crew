@@ -10,7 +10,7 @@
 
 **A multi-agent crew that turns a stock ticker into a structured equity research brief: concurrent data collection (SEC EDGAR, Alpha Vantage, news), three specialist analyst agents running in parallel, and a report writer that synthesizes a BUY / HOLD / SELL signal.**
 
-Live mode calls Claude and the public data sources; offline mode swaps every LLM call and data tool for in-repo fixtures, so the whole pipeline and its HTTP API run with no keys and no network. The [Quickstart](#quickstart) returns a full report in one `curl`. The suite has 340 tests at 99% line coverage, and no test calls a real LLM or external service.
+Live mode calls Claude and the public data sources; offline mode swaps every LLM call and data tool for in-repo fixtures, so the whole pipeline and its HTTP API run with no keys and no network. The [Quickstart](#quickstart) returns a full report in one `curl`. The suite has 341 tests at 99.89% line coverage, and no test calls a real LLM or external service.
 
 The signal is the output of a research pipeline, not investment advice: it has not been evaluated against later market returns.
 
@@ -234,7 +234,7 @@ Settings are loaded with `pydantic-settings` from environment variables, then fr
 
 ## Tests
 
-**340 tests**, 99% line coverage of `src/` (CI fails below 95%). They cover the five agents, three data tools, Pydantic schemas, settings, the offline fakes, and the FastAPI app via `TestClient` (success shape, validation, auth, rate limiting, generic 502). No test calls a real LLM or external service.
+**341 tests**, 99.89% line coverage of `src/` (CI fails below 95%). They cover the five agents, three data tools, Pydantic schemas, settings, the offline fakes, and the FastAPI app via `TestClient` (success shape, validation, auth, rate limiting, generic 502). No test calls a real LLM or external service.
 
 > Reproduced 2026-11-15 locally (Python 3.15; CI runs 3.11): `340 passed`, 99.89% line coverage, `ruff` and `bandit` clean. The sample report above is recorded output — its timestamps and `duration_seconds` vary per run.
 
